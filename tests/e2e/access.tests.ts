@@ -91,8 +91,6 @@ test.describe.serial("non-admin access", () => {
   });
 
   test("users in an allowed group can browse events without admin actions", async ({ browser, baseURL, page }) => {
-    test.fail(true, "Known bug: EventBrowserController and ApiController lack #[NoAdminRequired], so Nextcloud returns 403 to every non-admin");
-
     await setAllowedGroups(page, ["admin", GROUP]);
     try {
       const userPage = await loginAs(browser, baseURL!, USER, PASSWORD);

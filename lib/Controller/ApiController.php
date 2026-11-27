@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace OCA\FrontendInsight\Controller;
 
 use OCA\FrontendInsight\Db\EventMapper;
+use OCA\FrontendInsight\Service\AllowedGroupsService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\CORS;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\DB\Exception;
 use OCP\IGroupManager;
@@ -28,6 +30,7 @@ class ApiController extends Controller {
 		private LoggerInterface $logger,
 		private IUserSession $userSession,
 		private IGroupManager $groupManager,
+		private AllowedGroupsService $allowedGroupsService,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -40,8 +43,25 @@ class ApiController extends Controller {
 		return $this->groupManager->isAdmin($user->getUID());
 	}
 
+	private function isUserAllowed(): bool {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return false;
+		}
+		foreach ($this->allowedGroupsService->getAllowedGroups() as $gid) {
+			if ($this->groupManager->isInGroup($user->getUID(), $gid)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	#[CORS]
-	public function getEvents(?string $url, ?int $limit = 20, ?string $q = null, ?string $sort = 'timestamp', ?string $dir = 'desc', ?int $cursor = null): array {
+	#[NoAdminRequired]
+	public function getEvents(?string $url, ?int $limit = 20, ?string $q = null, ?string $sort = 'timestamp', ?string $dir = 'desc', ?int $cursor = null): array|JSONResponse {
+		if (!$this->isUserAllowed()) {
+			return new JSONResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
+		}
 
 		try {
 			// enforce maximum limit of 100
@@ -64,7 +84,11 @@ class ApiController extends Controller {
 	}
 
 	#[CORS]
-	public function getStats(): array {
+	#[NoAdminRequired]
+	public function getStats(): array|JSONResponse {
+		if (!$this->isUserAllowed()) {
+			return new JSONResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
+		}
 		try {
 			$first = $this->eventMapper->getEarliestEventTimestamp();
 			$latest = $this->eventMapper->getLatestEventTimestamp();

@@ -201,7 +201,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             <tbody>
                 {#each rows as event, i}
                     <tr
-                        class:mwb-is-expanded={expanded[i]}
+                        class={{ "mwb-is-expanded": expanded[i] }}
                         ondblclick={() => {
                             toggleDetails(i);
                             clearSelection();

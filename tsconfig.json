@@ -1,5 +1,7 @@
 {
   // Visit https://aka.ms/tsconfig to read more about this file
+  // Lets TypeScript 7 (svelte-check) read .svelte files
+  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
   "compilerOptions": {
     // File Layout
     // "rootDir": "./src",

@@ -20,7 +20,7 @@ class EventMapper extends QBMapper {
 	/**
 	 * @param int $page
 	 * @param int $limit
-	 * @return Event[]
+	 * @return list<array<string, mixed>>
 	 * @throws Exception
 	 */
 	public function getEvents(int $page, int $limit, ?string $url, ?string $q, string $sort, string $dir, ?int $startAt = null): array {
@@ -230,7 +230,7 @@ class EventMapper extends QBMapper {
 
 		$unique_url = [];
 		foreach ($urls as $url) {
-			$p = parse_url($url);
+			$p = parse_url($url['url']);
 			$u = $p['scheme'] . '://' . $p['host'];
 			if (isset($p['port']) && !in_array($p['port'], [80, 443], true)) {
 				$u = $u . ':' . $p['port'];
